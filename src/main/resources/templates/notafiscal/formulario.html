@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${acao} + ' - Nota Fiscal'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: auto;
+            background-color: #f5f5f5;
+            padding: 10px 0;
+            text-align: center;
+        }
+
+        .content-wrapper {
+            min-height: calc(100vh - 120px);
+            padding-bottom: 60px;
+        }
+
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-section-title {
+            border-left: 4px solid #667eea;
+            padding-left: 10px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .required-field::after {
+            content: "*";
+            color: red;
+            margin-left: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Menu Principal -->
+    <div th:replace="~{fragments/menu :: header-nav}"></div>
+
+    <!-- Barra de Usuário Logado -->
+    <div th:replace="~{fragments/menu :: header-user}"></div>
+
+    <div class="container content-wrapper mt-4">
+
+        <!-- Mensagem de Feedback -->
+        <div th:replace="~{fragments/mensagens :: mensagens}"></div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-9">
+                <div class="card shadow">
+                    <div class="card-header"
+                        th:classappend="${notaFiscalDTO.id == null} ? 'bg-success text-white' : 'bg-warning text-white'">
+                        <h3 class="mb-0"><i th:if="${notaFiscalDTO.id == null}" class="fas fa-plus-circle"></i><i
+                                th:unless="${notaFiscalDTO.id == null}" class="fas fa-edit"></i> <span
+                                th:text="${acao}"></span></h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/notas-fiscais/salvar}" th:object="${notaFiscalDTO}" method="post"
+                            class="needs-validation" novalidate>
+                            <input type="hidden" th:field="*{id}">
+
+                            <!-- Seção 1: Dados da Nota Fiscal (Campos obrigatórios) -->
+                            <div class="form-section">
+                                <h5 class="form-section-title"><i class="fas fa-receipt"></i> Dados da Nota Fiscal</h5>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3"><label class="required-field">Número da Nota
+                                            Fiscal</label><input type="text" class="form-control" th:field="*{numero}"
+                                            placeholder="Ex: NF-2024-0001" required>
+                                        <div class="invalid-feedback" th:errors="*{numero}"></div>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label class="required-field">Data de
+                                            Processamento</label><input type="date" class="form-control"
+                                            th:field="*{dataProcessamento}" required>
+                                        <div class="invalid-feedback" th:errors="*{dataProcessamento}"></div>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label class="required-field">Valor (R$)</label><input
+                                            type="number" step="0.01" class="form-control" th:field="*{valor}"
+                                            placeholder="0,00" required>
+                                        <div class="invalid-feedback" th:errors="*{valor}"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Seção 2: Cliente e Fatura -->
+                            <div class="form-section">
+                                <h5 class="form-section-title"><i class="fas fa-building"></i> Cliente e Fatura</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3"><label class="required-field">Cliente</label>
+                                        <select class="form-select" th:field="*{clienteId}" required>
+                                            <option value="">Selecione um cliente...</option>
+                                            <option th:each="cliente : ${clientes}" th:value="${cliente.id}"
+                                                th:text="${cliente.nomeCliente} + ' - ' + ${cliente.cpfCnpj}"></option>
+                                        </select>
+                                        <div class="invalid-feedback" th:errors="*{clienteId}"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3"><label>Fatura Vinculada</label>
+                                        <select class="form-select" th:field="*{faturaId}">
+                                            <option value="">Selecione uma fatura (opcional)...</option>
+                                            <option th:each="fatura : ${faturas}" th:value="${fatura.id}"
+                                                th:text="${fatura.numeroFatura} + ' - R$ ' + ${fatura.valor} + ' - ' + ${fatura.cliente.nomeCliente}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Seção 3: Informações Complementares -->
+                            <div class="form-section">
+                                <h5 class="form-section-title"><i class="fas fa-info-circle"></i> Informações
+                                    Complementares</h5>
+                                <div class="row">
+                                    <div class="col-md-3 mb-3"><label>Número de Série</label><input type="text"
+                                            class="form-control" th:field="*{numeroSerie}" placeholder="001"></div>
+                                    <div class="col-md-5 mb-3"><label>Chave de Acesso</label><input type="text"
+                                            class="form-control" th:field="*{chaveAcesso}"
+                                            placeholder="Chave de acesso da NF-e"></div>
+                                    <div class="col-md-2 mb-3"><label>Data de Emissão</label><input type="date"
+                                            class="form-control" th:field="*{dataEmissao}"></div>
+                                    <div class="col-md-2 mb-3"><label>Tipo</label>
+                                        <select class="form-select" th:field="*{tipo}">
+                                            <option th:each="tipo : ${tipos}" th:value="${tipo}" th:text="${tipo}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3"><label>Natureza da Operação</label>
+                                        <select class="form-select" th:field="*{naturezaOperacao}">
+                                            <option value="">Selecione...</option>
+                                            <option th:each="natureza : ${naturezasOperacao}" th:value="${natureza}"
+                                                th:text="${natureza}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label>Status</label>
+                                        <select class="form-select" th:field="*{status}">
+                                            <option th:each="status : ${statusList}" th:value="${status}"
+                                                th:text="${status}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label>Descrição</label><input type="text"
+                                            class="form-control" th:field="*{descricao}"
+                                            placeholder="Descrição do produto/serviço"></div>
+                                </div>
+                            </div>
+
+                            <!-- Botões -->
+                            <hr>
+                            <div class="d-flex justify-content-between"><a th:href="@{/notas-fiscais}"
+                                    class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+                                <div><button type="reset" class="btn btn-warning"><i class="fas fa-undo"></i>
+                                        Limpar</button><button type="submit" class="btn btn-primary ms-2"><i
+                                            class="fas fa-save"></i> Salvar</button></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-auto py-3 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start"><span class="text-muted">© 2024 Sistema CRUD</span>
+                </div>
+                <div class="col-md-6 text-center text-md-end"><span class="text-muted">Desenvolvido com Spring
+                        Boot</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () { 'use strict'; var forms = document.querySelectorAll('.needs-validation'); Array.prototype.slice.call(forms).forEach(function (form) { form.addEventListener('submit', function (event) { if (!form.checkValidity()) { event.preventDefault(); event.stopPropagation(); } form.classList.add('was-validated'); }, false); }); })();
+
+        // Formatação do valor monetário
+        const valorInput = document.querySelector('[th\\:field="*{valor}"]');
+        if (valorInput) {
+            valorInput.addEventListener('blur', function (e) {
+                let value = parseFloat(this.value).toFixed(2);
+                if (!isNaN(value)) this.value = value;
+            });
+        }
+
+        // Preencher data de emissão com a data de processamento por padrão
+        const dataProcessamento = document.querySelector('[th\\:field="*{dataProcessamento}"]');
+        const dataEmissao = document.querySelector('[th\\:field="*{dataEmissao}"]');
+        if (dataProcessamento && dataEmissao && !dataEmissao.value) {
+            dataProcessamento.addEventListener('change', function () {
+                if (!dataEmissao.value) {
+                    dataEmissao.value = this.value;
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

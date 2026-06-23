@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizar Fatura</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-PENDENTE {
+            background-color: #ffc107;
+            color: #856404;
+        }
+
+        .status-PAGA {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-CANCELADA {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .info-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+
+<body>
+    
+    <!-- Menu Principal -->
+    <div th:replace="~{fragments/menu :: header-nav}"></div>
+
+    <!-- Barra de Usuário Logado -->
+    <div th:replace="~{fragments/menu :: header-user}"></div>
+
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h3><i class="fas fa-file-invoice-dollar"></i> Detalhes da Fatura</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-card p-3 mb-3 rounded">
+                            <h5><i class="fas fa-file-invoice"></i> Dados da Fatura</h5>
+                            <hr>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Número da Fatura:</th>
+                                    <td><strong th:text="${fatura.numeroFatura}"></strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Número do Boleto:</th>
+                                    <td th:text="${fatura.numeroBoleto}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Data de Processamento:</th>
+                                    <td th:text="${#temporals.format(fatura.dataProcessamento, 'dd/MM/yyyy')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Data de Vencimento:</th>
+                                    <td th:text="${#temporals.format(fatura.dataVencimento, 'dd/MM/yyyy')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Valor:</th>
+                                    <td><strong class="text-success"
+                                            th:text="'R$ ' + ${#numbers.formatDecimal(fatura.valor, 1, 2, 'COMMA')}"></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td><span class="status-badge" th:classappend="'status-' + ${fatura.status}"
+                                            th:text="${fatura.status}"></span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-card p-3 mb-3 rounded">
+                            <h5><i class="fas fa-building"></i> Dados do Cliente</h5>
+                            <hr>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Nome:</th>
+                                    <td><strong th:text="${fatura.cliente.nomeCliente}"></strong></td>
+                                </tr>
+                                <tr>
+                                    <th>CPF/CNPJ:</th>
+                                    <td th:text="${fatura.cliente.cpfCnpj}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Empresa Responsável:</th>
+                                    <td th:text="${fatura.cliente.empresaResponsavel}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Cidade/UF:</th>
+                                    <td th:text="${fatura.cliente.cidade} + '/' + ${fatura.cliente.estado}"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${fatura.descricao}" class="info-card p-3 mb-3 rounded">
+                    <h5><i class="fas fa-align-left"></i> Descrição</h5>
+                    <hr>
+                    <p th:text="${fatura.descricao}"></p>
+                </div>
+                <div class="info-card p-3 mb-3 rounded">
+                    <h5><i class="fas fa-history"></i> Informações do Sistema</h5>
+                    <hr>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <th width="30%">Data de Cadastro:</th>
+                            <td th:text="${#temporals.format(fatura.dataCadastro, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        </tr>
+                        <tr>
+                            <th>Última Atualização:</th>
+                            <td th:text="${#temporals.format(fatura.dataAtualizacao, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a th:href="@{/faturas}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Voltar</a>
+                    <a th:href="@{/faturas/editar/{id}(id=${fatura.id})}" class="btn btn-warning ms-2"><i
+                            class="fas fa-edit"></i> Editar</a>
+                    <button onclick="window.print()" class="btn btn-info ms-2"><i class="fas fa-print"></i>
+                        Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Faturas - Sistema CRUD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: auto;
+            background-color: #f5f5f5;
+            padding: 10px 0;
+            text-align: center;
+        }
+
+        .content-wrapper {
+            min-height: calc(100vh - 120px);
+            padding-bottom: 60px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-PENDENTE {
+            background-color: #ffc107;
+            color: #856404;
+        }
+
+        .status-PAGA {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-CANCELADA {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .status-VENCIDA {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .card-stats {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .card-stats:hover {
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Menu Principal -->
+    <div th:replace="~{fragments/menu :: header-nav}"></div>
+
+    <!-- Barra de Usuário Logado -->
+    <div th:replace="~{fragments/menu :: header-user}"></div>
+
+    <div class="container content-wrapper mt-4">
+
+        <!-- Mensagem de Feedback -->
+        <div th:replace="~{fragments/mensagens :: mensagens}"></div>
+
+        <!-- Cards de Estatísticas -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card card-stats border-warning" onclick="window.location.href='/faturas?status=PENDENTE'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                        <h3 class="mt-2" th:text="${totalPendentes}">0</h3>
+                        <p class="mb-0">Faturas Pendentes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-stats border-success" onclick="window.location.href='/faturas?status=PAGA'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                        <h3 class="mt-2" th:text="${totalPagas}">0</h3>
+                        <p class="mb-0">Faturas Pagas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-stats border-danger" onclick="window.location.href='/faturas?status=CANCELADA'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-ban fa-2x text-danger"></i>
+                        <h3 class="mt-2" th:text="${totalCanceladas}">0</h3>
+                        <p class="mb-0">Faturas Canceladas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Lista de Faturas</h3>
+                <a th:href="@{/faturas/nova}" class="btn btn-light"><i class="fas fa-plus"></i> Nova Fatura</a>
+            </div>
+            <div class="card-body">
+                <!-- Busca -->
+                <div class="card mb-3 bg-light">
+                    <div class="card-body">
+                        <form th:action="@{/faturas}" method="get" class="row g-3">
+                            <div class="col-md-10">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                    <input type="text" class="form-control" name="search"
+                                        placeholder="Buscar por número da fatura, boleto ou cliente..."
+                                        th:value="${search}">
+                                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i>
+                                        Buscar</button>
+                                </div>
+                            </div>
+                            <div class="col-md-2"><a th:href="@{/faturas}" class="btn btn-secondary w-100"><i
+                                        class="fas fa-undo"></i> Limpar</a></div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tabela -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nº Fatura</th>
+                                <th>Cliente</th>
+                                <th>Nº Boleto</th>
+                                <th>Data Processamento</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th width="180">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="fatura : ${faturasPage.content}">
+                                <td th:text="${fatura.id}">1</td>
+                                <td><strong th:text="${fatura.numeroFatura}"></strong></td>
+                                <td><span th:text="${fatura.cliente.nomeCliente}"></span><br><small class="text-muted"
+                                        th:text="${fatura.cliente.cpfCnpj}"></small></td>
+                                <td><span class="badge bg-secondary" th:text="${fatura.numeroBoleto}"></span></td>
+                                <td><span th:text="${#temporals.format(fatura.dataProcessamento, 'dd/MM/yyyy')}"></span>
+                                </td>
+                                <td><span
+                                        th:text="'R$ ' + ${#numbers.formatDecimal(fatura.valor, 1, 2, 'COMMA')}"></span>
+                                </td>
+                                <td><span class="status-badge" th:classappend="'status-' + ${fatura.status}"
+                                        th:text="${fatura.status}"></span></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/faturas/visualizar/{id}(id=${fatura.id})}" class="btn btn-info"
+                                            title="Visualizar"><i class="fas fa-eye"></i></a>
+                                        <a th:href="@{/faturas/editar/{id}(id=${fatura.id})}" class="btn btn-warning"
+                                            title="Editar"><i class="fas fa-edit"></i></a>
+                                        <div class="dropdown d-inline">
+                                            <button class="btn btn-secondary dropdown-toggle" type="button"
+                                                data-bs-toggle="dropdown" title="Alterar Status"><i
+                                                    class="fas fa-exchange-alt"></i></button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item"
+                                                        th:href="@{/faturas/status/{id}/PENDENTE(id=${fatura.id})}"><i
+                                                            class="fas fa-clock"></i> Pendente</a></li>
+                                                <li><a class="dropdown-item"
+                                                        th:href="@{/faturas/status/{id}/PAGA(id=${fatura.id})}"><i
+                                                            class="fas fa-check"></i> Paga</a></li>
+                                                <li><a class="dropdown-item"
+                                                        th:href="@{/faturas/status/{id}/CANCELADA(id=${fatura.id})}"><i
+                                                            class="fas fa-ban"></i> Cancelada</a></li>
+                                            </ul>
+                                        </div>
+                                        <a sec:authorize="hasAuthority('ADMIN')"
+                                            th:href="@{/faturas/deletar/{id}(id=${fatura.id})}" class="btn btn-danger"
+                                            title="Excluir" onclick="return confirm('Excluir esta fatura?')"><i
+                                                class="fas fa-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${faturasPage.content.empty}">
+                                <td colspan="8" class="text-center py-5"><i
+                                        class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">Nenhuma fatura encontrada</p><a th:href="@{/faturas/nova}"
+                                        class="btn btn-primary">Criar primeira fatura</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                <div th:if="${totalPages > 0}" class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">Mostrando <strong th:text="${faturasPage.numberOfElements}"></strong> de
+                        <strong th:text="${totalItems}"></strong> registros
+                    </div>
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''"><a
+                                    class="page-link"
+                                    th:href="@{/faturas(page=0, size=${size}, search=${search}, status=${statusFilter})}"><i
+                                        class="fas fa-angle-double-left"></i></a></li>
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''"><a
+                                    class="page-link"
+                                    th:href="@{/faturas(page=${currentPage - 1}, size=${size}, search=${search}, status=${statusFilter})}"><i
+                                        class="fas fa-angle-left"></i></a></li>
+                            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                th:if="${i >= currentPage - 2 and i <= currentPage + 2}" class="page-item"
+                                th:classappend="${currentPage == i} ? 'active' : ''"><a class="page-link"
+                                    th:href="@{/faturas(page=${i}, size=${size}, search=${search}, status=${statusFilter})}"
+                                    th:text="${i + 1}"></a></li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled' : ''"><a
+                                    class="page-link"
+                                    th:href="@{/faturas(page=${currentPage + 1}, size=${size}, search=${search}, status=${statusFilter})}"><i
+                                        class="fas fa-angle-right"></i></a></li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled' : ''"><a
+                                    class="page-link"
+                                    th:href="@{/faturas(page=${totalPages - 1}, size=${size}, search=${search}, status=${statusFilter})}"><i
+                                        class="fas fa-angle-double-right"></i></a></li>
+                        </ul>
+                    </nav>
+                    <div><select class="form-select form-select-sm" onchange="window.location.href=this.value">
+                            <option th:selected="${size == 5}" th:value="@{/faturas(page=0, size=5, search=${search})}">
+                                5 por página</option>
+                            <option th:selected="${size == 10}"
+                                th:value="@{/faturas(page=0, size=10, search=${search})}">10 por página</option>
+                            <option th:selected="${size == 25}"
+                                th:value="@{/faturas(page=0, size=25, search=${search})}">25 por página</option>
+                            <option th:selected="${size == 50}"
+                                th:value="@{/faturas(page=0, size=50, search=${search})}">50 por página</option>
+                        </select></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <div th:insert="~{fragments/rodape :: footer-banner}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>setTimeout(function () { var alerts = document.querySelectorAll('.alert'); alerts.forEach(function (alert) { var bsAlert = new bootstrap.Alert(alert); bsAlert.close(); }); }, 5000);</script>
+</body>
+
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizar Nota Fiscal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-EMITIDA {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .status-CANCELADA {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .status-AUTORIZADA {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .info-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+
+        .print-area {
+            padding: 20px;
+        }
+
+        @media print {
+            .no-print {
+                display: none;
+            }
+
+            .print-area {
+                margin: 0;
+                padding: 0;
+            }
+
+            .card {
+                border: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Menu Principal -->
+    <div th:replace="~{fragments/menu :: header-nav}"></div>
+
+    <!-- Barra de Usuário Logado -->
+    <div th:replace="~{fragments/menu :: header-user}"></div>
+
+    <div class="container mt-4 print-area">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h3><i class="fas fa-receipt"></i> Nota Fiscal Eletrônica</h3>
+                <div class="text-end"><small>Documento auxiliar da nota fiscal</small></div>
+            </div>
+            <div class="card-body">
+
+                <!-- Cabeçalho da NF -->
+                <div class="text-center mb-4">
+                    <h2>NOTA FISCAL</h2>
+                    <h4 th:text="'Nº ' + ${notaFiscal.numero}"></h4>
+                    <span class="status-badge" th:classappend="'status-' + ${notaFiscal.status}"
+                        th:text="${notaFiscal.status}"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-card p-3 mb-3 rounded">
+                            <h5><i class="fas fa-file-invoice"></i> Dados da Nota Fiscal</h5>
+                            <hr>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Número:</th>
+                                    <td><strong th:text="${notaFiscal.numero}"></strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Número de Série:</th>
+                                    <td th:text="${notaFiscal.numeroSerie} ?: '-'"></td>
+                                </tr>
+                                <tr>
+                                    <th>Chave de Acesso:</th>
+                                    <td th:text="${notaFiscal.chaveAcesso} ?: '-'"></td>
+                                </tr>
+                                <tr>
+                                    <th>Data de Processamento:</th>
+                                    <td th:text="${#temporals.format(notaFiscal.dataProcessamento, 'dd/MM/yyyy')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Data de Emissão:</th>
+                                    <td th:text="${#temporals.format(notaFiscal.dataEmissao, 'dd/MM/yyyy')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Natureza da Operação:</th>
+                                    <td th:text="${notaFiscal.naturezaOperacao} ?: '-'"></td>
+                                </tr>
+                                <tr>
+                                    <th>Tipo:</th>
+                                    <td th:text="${notaFiscal.tipo}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Valor:</th>
+                                    <td><strong class="text-success"
+                                            th:text="'R$ ' + ${#numbers.formatDecimal(notaFiscal.valor, 1, 2, 'COMMA')}"></strong>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-card p-3 mb-3 rounded">
+                            <h5><i class="fas fa-building"></i> Dados do Cliente/Destinatário</h5>
+                            <hr>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Nome/Razão Social:</th>
+                                    <td><strong th:text="${notaFiscal.cliente.nomeCliente}"></strong></td>
+                                </tr>
+                                <tr>
+                                    <th>CPF/CNPJ:</th>
+                                    <td th:text="${notaFiscal.cliente.cpfCnpj}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Inscrição Municipal:</th>
+                                    <td th:text="${notaFiscal.cliente.inscricaoMunicipal} ?: '-'"></td>
+                                </tr>
+                                <tr>
+                                    <th>Endereço:</th>
+                                    <td
+                                        th:text="${notaFiscal.cliente.enderecoFiscal} + ', ' + ${notaFiscal.cliente.numero} + ' - ' + ${notaFiscal.cliente.bairro}">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Cidade/UF:</th>
+                                    <td th:text="${notaFiscal.cliente.cidade} + '/' + ${notaFiscal.cliente.estado}">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>CEP:</th>
+                                    <td th:text="${notaFiscal.cliente.cep}"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${notaFiscal.fatura}" class="info-card p-3 mb-3 rounded">
+                    <h5><i class="fas fa-file-invoice-dollar"></i> Fatura Relacionada</h5>
+                    <hr>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <th width="30%">Número da Fatura:</th>
+                            <td><strong th:text="${notaFiscal.fatura.numeroFatura}"></strong></td>
+                        </tr>
+                        <tr>
+                            <th>Data de Processamento:</th>
+                            <td th:text="${#temporals.format(notaFiscal.fatura.dataProcessamento, 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <th>Valor da Fatura:</th>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(notaFiscal.fatura.valor, 1, 2, 'COMMA')}">
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div th:if="${notaFiscal.descricao}" class="info-card p-3 mb-3 rounded">
+                    <h5><i class="fas fa-align-left"></i> Descrição/Produtos</h5>
+                    <hr>
+                    <p th:text="${notaFiscal.descricao}"></p>
+                </div>
+
+                <div class="info-card p-3 mb-3 rounded">
+                    <h5><i class="fas fa-history"></i> Informações do Sistema</h5>
+                    <hr>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <th width="30%">Data de Cadastro:</th>
+                            <td th:text="${#temporals.format(notaFiscal.dataCadastro, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        </tr>
+                        <tr>
+                            <th>Última Atualização:</th>
+                            <td th:text="${#temporals.format(notaFiscal.dataAtualizacao, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Assinatura -->
+                <div class="text-center mt-4 pt-4">
+                    <hr class="w-50 mx-auto">
+                    <p>Documento emitido por sistema autorizado</p>
+                    <p><strong>Assinatura Digital</strong></p>
+                    <small class="text-muted">Sistema CRUD - www.sistemacrud.com.br</small>
+                </div>
+
+                <div class="text-center mt-3 no-print">
+                    <a th:href="@{/notas-fiscais}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i>
+                        Voltar</a>
+                    <a th:href="@{/notas-fiscais/editar/{id}(id=${notaFiscal.id})}" class="btn btn-warning ms-2"><i
+                            class="fas fa-edit"></i> Editar</a>
+                    <button onclick="window.print()" class="btn btn-info ms-2"><i class="fas fa-print"></i>
+                        Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema SIGA - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: auto;
+            background-color: #f5f5f5;
+            padding: 10px 0;
+            text-align: center;
+        }
+
+        .content-wrapper {
+            min-height: calc(100vh - 120px);
+            padding-bottom: 60px;
+        }
+
+        .card-dashboard {
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+        }
+
+        .card-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .card-stats {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .gradient-users {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .gradient-clients {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .gradient-faturas {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .gradient-notas {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .gradient-profiles {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .gradient-stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-custom {
+            border-radius: 25px;
+            padding: 8px 25px;
+            font-weight: 500;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-PENDENTE {
+            background-color: #ffc107;
+            color: #856404;
+        }
+
+        .status-PAGA {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-CANCELADA {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .status-EMITIDA {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .status-AUTORIZADA {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .quick-action {
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover {
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Menu Principal -->
+    <div th:replace="~{fragments/menu :: header-nav}"></div>
+
+    <!-- Barra de Usuário Logado -->
+    <div th:replace="~{fragments/menu :: header-user}"></div>
+
+    <div class="container content-wrapper mt-4">
+
+        <!-- Mensagem de Feedback -->
+        <div th:replace="~{fragments/mensagens :: mensagens}"></div>
+
+        <!-- Banner de Boas-vindas -->
+        <div class="welcome-banner">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5">
+                        <i class="fas fa-rocket"></i> Sistema SIGA - Dashboard de Controle Integrado
+                    </h1>
+                    <p class="lead mb-0">Gerencie usuários, clientes, faturas e notas fiscais de forma integrada.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <i class="fas fa-chart-line fa-4x"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Dashboard -->
+        <div class="row">
+            <!-- Card Usuários -->
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card card-dashboard gradient-users shadow" onclick="window.location.href='/usuarios'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users card-icon"></i>
+                        <h5 class="card-title">Usuários</h5>
+                        <div class="card-stats">
+                            <span th:text="${totalUsuarios != null ? totalUsuarios : '0'}">0</span>
+                        </div>
+                        <small><i class="fas fa-arrow-right"></i> Gerenciar</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Clientes -->
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card card-dashboard gradient-clients shadow" onclick="window.location.href='/clientes'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-building card-icon"></i>
+                        <h5 class="card-title">Clientes</h5>
+                        <div class="card-stats">
+                            <span th:text="${totalClientes != null ? totalClientes : '0'}">0</span>
+                        </div>
+                        <small><i class="fas fa-arrow-right"></i> Gerenciar</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Faturas -->
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card card-dashboard gradient-faturas shadow" onclick="window.location.href='/faturas'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-invoice-dollar card-icon"></i>
+                        <h5 class="card-title">Faturas</h5>
+                        <div class="card-stats">
+                            <span th:text="${totalFaturas != null ? totalFaturas : '0'}">0</span>
+                        </div>
+                        <small><i class="fas fa-arrow-right"></i> Gerenciar</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Notas Fiscais -->
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card card-dashboard gradient-notas shadow" onclick="window.location.href='/notas-fiscais'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-receipt card-icon"></i>
+                        <h5 class="card-title">Notas Fiscais</h5>
+                        <div class="card-stats">
+                            <span th:text="${totalNotas != null ? totalNotas : '0'}">0</span>
+                        </div>
+                        <small><i class="fas fa-arrow-right"></i> Gerenciar</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Perfis -->
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card card-dashboard gradient-profiles shadow" onclick="window.location.href='/perfis'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tags card-icon"></i>
+                        <h5 class="card-title">Perfis</h5>
+                        <div class="card-stats">
+                            <span th:text="${totalPerfis != null ? totalPerfis : '0'}">0</span>
+                        </div>
+                        <small><i class="fas fa-arrow-right"></i> Gerenciar</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Estatísticas -->
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card card-dashboard gradient-stats shadow" onclick="window.location.href='/relatorios'">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-pie card-icon"></i>
+                        <h5 class="card-title">Relatórios</h5>
+                        <div class="card-stats">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <small><i class="fas fa-arrow-right"></i> Visualizar</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segunda Linha - Estatísticas Detalhadas -->
+        <div class="row mt-2">
+            <!-- Card Estatísticas de Faturas -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie text-primary"></i>
+                            Estatísticas de Faturas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4 mb-3">
+                                <div class="border rounded-3 p-3 bg-light">
+                                    <i class="fas fa-clock fa-2x text-warning"></i>
+                                    <h4 class="mt-2 mb-0"
+                                        th:text="${faturasPendentes != null ? faturasPendentes : '0'}">0</h4>
+                                    <small class="text-muted">Pendentes</small>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <div class="border rounded-3 p-3 bg-light">
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    <h4 class="mt-2 mb-0" th:text="${faturasPagas != null ? faturasPagas : '0'}">0</h4>
+                                    <small class="text-muted">Pagas</small>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <div class="border rounded-3 p-3 bg-light">
+                                    <i class="fas fa-ban fa-2x text-danger"></i>
+                                    <h4 class="mt-2 mb-0"
+                                        th:text="${faturasCanceladas != null ? faturasCanceladas : '0'}">0</h4>
+                                    <small class="text-muted">Canceladas</small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                            <strong>Valor Total Pendente:</strong>
+                            <h4 class="text-warning"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(totalValorPendente, 1, 2, 'COMMA')}">R$ 0,00
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Estatísticas de Notas Fiscais -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line text-success"></i>
+                            Estatísticas de Notas Fiscais
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="border rounded-3 p-3 bg-light">
+                                    <i class="fas fa-file-invoice fa-2x text-primary"></i>
+                                    <h4 class="mt-2 mb-0"
+                                        th:text="${quantidadeNotasEmitidas != null ? quantidadeNotasEmitidas : '0'}">0
+                                    </h4>
+                                    <small class="text-muted">Notas Emitidas</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded-3 p-3 bg-light">
+                                    <i class="fas fa-ban fa-2x text-danger"></i>
+                                    <h4 class="mt-2 mb-0"
+                                        th:text="${quantidadeNotasCanceladas != null ? quantidadeNotasCanceladas : '0'}">
+                                        0</h4>
+                                    <small class="text-muted">Canceladas</small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                            <strong>Valor Total Emitido:</strong>
+                            <h4 class="text-success"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(totalNotasEmitidas, 1, 2, 'COMMA')}">R$ 0,00
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terceira Linha - Últimos Registros e Ações Rápidas -->
+        <div class="row mt-2">
+            <!-- Últimos Usuários -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-plus text-primary"></i>
+                            Últimos Usuários Cadastrados
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <div th:each="usuario : ${ultimosUsuarios}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-user-circle text-primary"></i>
+                                        <strong th:text="${usuario.nome}"></strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${usuario.email}"></small>
+                                    </div>
+                                    <small class="text-muted"
+                                        th:text="${#temporals.format(usuario.dataCadastro, 'dd/MM/yyyy')}"></small>
+                                </div>
+                            </div>
+                            <div th:if="${ultimosUsuarios == null or ultimosUsuarios.empty}"
+                                class="list-group-item text-muted text-center">
+                                Nenhum usuário cadastrado
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a th:href="@{/usuarios}" class="btn btn-sm btn-outline-primary">Ver todos os usuários</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimos Clientes -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-building text-success"></i>
+                            Últimos Clientes Cadastrados
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <div th:each="cliente : ${ultimosClientes}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-building text-success"></i>
+                                        <strong th:text="${cliente.nomeCliente}"></strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${cliente.cpfCnpj}"></small>
+                                    </div>
+                                    <small class="text-muted"
+                                        th:text="${#temporals.format(cliente.dataCadastro, 'dd/MM/yyyy')}"></small>
+                                </div>
+                            </div>
+                            <div th:if="${ultimosClientes == null or ultimosClientes.empty}"
+                                class="list-group-item text-muted text-center">
+                                Nenhum cliente cadastrado
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a th:href="@{/clientes}" class="btn btn-sm btn-outline-success">Ver todos os clientes</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quarta Linha - Últimas Faturas e Notas Fiscais -->
+        <div class="row">
+            <!-- Últimas Faturas -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-invoice-dollar text-info"></i>
+                            Últimas Faturas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <div th:each="fatura : ${ultimasFaturas}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-file-invoice text-info"></i>
+                                        <strong th:text="${fatura.numeroFatura}"></strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${fatura.cliente.nomeCliente}"></small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="status-badge" th:classappend="'status-' + ${fatura.status}"
+                                            th:text="${fatura.status}"></span>
+                                        <br>
+                                        <small class="text-muted"
+                                            th:text="'R$ ' + ${#numbers.formatDecimal(fatura.valor, 1, 2, 'COMMA')}"></small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${ultimasFaturas == null or ultimasFaturas.empty}"
+                                class="list-group-item text-muted text-center">
+                                Nenhuma fatura cadastrada
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a th:href="@{/faturas}" class="btn btn-sm btn-outline-info">Ver todas as faturas</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimas Notas Fiscais -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-receipt text-warning"></i>
+                            Últimas Notas Fiscais
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <div th:each="nota : ${ultimasNotas}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-receipt text-warning"></i>
+                                        <strong th:text="${nota.numero}"></strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${nota.cliente.nomeCliente}"></small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="status-badge" th:classappend="'status-' + ${nota.status}"
+                                            th:text="${nota.status}"></span>
+                                        <br>
+                                        <small class="text-muted"
+                                            th:text="'R$ ' + ${#numbers.formatDecimal(nota.valor, 1, 2, 'COMMA')}"></small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${ultimasNotas == null or ultimasNotas.empty}"
+                                class="list-group-item text-muted text-center">
+                                Nenhuma nota fiscal cadastrada
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a th:href="@{/notas-fiscais}" class="btn btn-sm btn-outline-warning">Ver todas as notas</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ações Rápidas -->
+        <div class="row mt-2 mb-4">
+            <div class="col-md-12">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt text-warning"></i>
+                            Ações Rápidas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <a th:href="@{/usuarios/novo}" class="btn btn-outline-primary w-100 py-3 quick-action">
+                                    <i class="fas fa-user-plus fa-2x d-block mb-2"></i>
+                                    <strong>Novo Usuário</strong>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a th:href="@{/clientes/novo}" class="btn btn-outline-success w-100 py-3 quick-action">
+                                    <i class="fas fa-building fa-2x d-block mb-2"></i>
+                                    <strong>Novo Cliente</strong>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a th:href="@{/faturas/nova}" class="btn btn-outline-info w-100 py-3 quick-action">
+                                    <i class="fas fa-file-invoice-dollar fa-2x d-block mb-2"></i>
+                                    <strong>Nova Fatura</strong>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a th:href="@{/notas-fiscais/nova}"
+                                    class="btn btn-outline-warning w-100 py-3 quick-action">
+                                    <i class="fas fa-receipt fa-2x d-block mb-2"></i>
+                                    <strong>Nova Nota Fiscal</strong>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <div th:insert="~{fragments/rodape :: footer-banner}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fechar alertas automaticamente após 5 segundos
+        setTimeout(function () {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function (alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    </script>
+</body>
+
+</html>
