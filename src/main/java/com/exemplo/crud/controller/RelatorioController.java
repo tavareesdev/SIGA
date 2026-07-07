@@ -7,6 +7,7 @@ import com.exemplo.crud.repository.*;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -25,16 +26,21 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping("/relatorios")
 public class RelatorioController {
+    
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
-    private final UsuarioRepository usuarioRepository;
-
-    private final ClienteRepository clienteRepository;
-
-    private final FaturaRepository faturaRepository;
-
-    private final NotaFiscalRepository notaFiscalRepository;
-
-    private final PerfilRepository perfilRepository;
+    @Autowired
+    private ClienteRepository clienteRepository;
+    
+    @Autowired
+    private FaturaRepository faturaRepository;
+    
+    @Autowired
+    private NotaFiscalRepository notaFiscalRepository;
+    
+    @Autowired
+    private PerfilRepository perfilRepository;
 
     @GetMapping
     public String relatorios(Model model) {

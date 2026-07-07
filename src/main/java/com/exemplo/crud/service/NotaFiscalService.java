@@ -2,6 +2,7 @@ package com.exemplo.crud.service;
 
 import java.time.LocalDateTime;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,11 +22,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class NotaFiscalService {
 
-    private final NotaFiscalRepository notaFiscalRepository;
+    @Autowired
+    private NotaFiscalRepository notaFiscalRepository;
 
-    private final ClienteRepository clienteRepository;
+    @Autowired
+    private ClienteRepository clienteRepository;
 
-    private final FaturaRepository faturaRepository;
+    @Autowired
+    private FaturaRepository faturaRepository;
 
     @Transactional
     public NotaFiscal salvar(NotaFiscalDTO dto) {

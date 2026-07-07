@@ -2,6 +2,7 @@ package com.exemplo.crud.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,9 +32,10 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/faturas")
 public class FaturaController {
 
-    private final FaturaService faturaService;
-
-    private final ClienteRepository clienteRepository;
+    private FaturaService faturaService;
+    
+    @Autowired
+    private ClienteRepository clienteRepository;
 
     @GetMapping
     public String listarFaturas(

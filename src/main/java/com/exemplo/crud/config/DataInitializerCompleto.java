@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -21,25 +22,28 @@ import com.exemplo.crud.repository.NotaFiscalRepository;
 import com.exemplo.crud.repository.PerfilRepository;
 import com.exemplo.crud.repository.UsuarioRepository;
 
-import lombok.RequiredArgsConstructor;
-
 import java.math.BigDecimal;
 
 @Component
-@RequiredArgsConstructor
 public class DataInitializerCompleto implements CommandLineRunner {
 
-    private final PerfilRepository perfilRepository;
-
-    private final UsuarioRepository usuarioRepository;
-
-    private final PasswordEncoder passwordEncoder;
-
-    private final ClienteRepository clienteRepository;
-
-    private final FaturaRepository faturaRepository;
-
-    private final NotaFiscalRepository notaFiscalRepository;
+    @Autowired
+    private PerfilRepository perfilRepository;
+    
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private ClienteRepository clienteRepository;
+    
+    @Autowired
+    private FaturaRepository faturaRepository;
+    
+    @Autowired
+    private NotaFiscalRepository notaFiscalRepository;
 
     @Override
     @Transactional
@@ -150,37 +154,6 @@ public class DataInitializerCompleto implements CommandLineRunner {
         nota1.setStatus("EMITIDA");
         nota1.setDescricao("Venda de produtos de informática");
         notas.add(nota1);
-
-        // // Nota Fiscal 2
-        // NotaFiscal nota2 = new NotaFiscal();
-        // nota2.setNumero("NF-2024-000002");
-        // nota2.setDataProcessamento(LocalDateTime.now().minusDays(3));
-        // //nota2.setValor(3200.50);
-        // nota2.setCliente(clientes.get(1));
-        // nota2.setFatura(faturas.size() > 1 ? faturas.get(1) : null);
-        // nota2.setNumeroSerie("002");
-        // nota2.setChaveAcesso("35240512345678000135550010000000021000000002");
-        // nota2.setDataEmissao(LocalDateTime.now().minusDays(3));
-        // nota2.setNaturezaOperacao("SERVICO");
-        // nota2.setTipo("SAIDA");
-        // nota2.setStatus("AUTORIZADA");
-        // nota2.setDescricao("Prestação de serviços de consultoria");
-        // notas.add(nota2);
-
-        // // Nota Fiscal 3
-        // NotaFiscal nota3 = new NotaFiscal();
-        // nota3.setNumero("NF-2024-000003");
-        // nota3.setDataProcessamento(LocalDateTime.now().minusDays(1));
-        // //nota3.setValor(890.75);
-        // nota3.setCliente(clientes.get(2));
-        // nota3.setNumeroSerie("003");
-        // nota3.setChaveAcesso("35240512345678000135550010000000031000000003");
-        // nota3.setDataEmissao(LocalDateTime.now().minusDays(1));
-        // nota3.setNaturezaOperacao("VENDA");
-        // nota3.setTipo("SAIDA");
-        // nota3.setStatus("EMITIDA");
-        // nota3.setDescricao("Material de escritório");
-        // notas.add(nota3);
 
         notaFiscalRepository.saveAll(notas);
         System.out.println("Notas fiscais criadas: " + notas.size());
